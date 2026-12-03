@@ -469,6 +469,28 @@
       outline-color: var(--text-main);
     }
 
+    .size-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .size-pill {
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 10px;
+      padding: 2px 7px;
+      transition: all 0.15s ease;
+    }
+
+    .size-pill.active {
+      background: var(--accent-dark);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
     .empty-state {
       grid-column: 1 / -1;
       background: #ffffff;
@@ -694,7 +716,7 @@
         <button class="nav-btn" data-nav="Knitwear" onclick="filterByCategory('Knitwear', this)">KNITWEAR</button>
         <button class="nav-btn" data-nav="Shirts" onclick="filterByCategory('Shirts', this)">SHIRTS</button>
         <button class="nav-btn" data-nav="Accessories" onclick="filterByCategory('Accessories', this)">ACCESSORIES</button>
-        <button class="nav-btn" onclick="scrollToCatalog()">COLLECTIONS</button>
+        <button class="nav-btn" onclick="resetAllFilters(); scrollToCatalog();">COLLECTIONS</button>
       </nav>
 
       <div class="header-actions">
@@ -755,7 +777,7 @@
       <aside>
         <h2 class="sidebar-title">Shop by Category</h2>
         <ul class="category-list" id="categoryList">
-          <li><button class="category-btn active" data-cat="Outerwear" onclick="filterByCategory('Outerwear', this)">Outerwear</button></li>
+          <li><button class="category-btn" data-cat="Outerwear" onclick="filterByCategory('Outerwear', this)">Outerwear</button></li>
           <li><button class="category-btn" data-cat="Tailoring" onclick="filterByCategory('Tailoring', this)">Tailoring</button></li>
           <li><button class="category-btn" data-cat="Knitwear" onclick="filterByCategory('Knitwear', this)">Knitwear</button></li>
           <li><button class="category-btn" data-cat="Shirts" onclick="filterByCategory('Shirts', this)">Shirts</button></li>
@@ -769,7 +791,7 @@
       <!-- Right 4-Column Product Grid -->
       <div>
         <div class="filter-status-bar">
-          <span id="filterStatusText">Showing featured essentials</span>
+          <span id="filterStatusText">Curated essentials</span>
           <button class="reset-filter-btn" id="clearFilterBtn" style="display:none;" onclick="resetAllFilters()">Clear Filter</button>
         </div>
 
@@ -839,344 +861,3 @@
         <div class="drawer-header">
           <h3 class="drawer-title">Shopping Bag</h3>
           <button class="icon-btn" onclick="closeCartDrawer()">✕</button>
-        </div>
-        <div class="cart-items" id="cartItemsContainer"></div>
-      </div>
-
-      <div class="drawer-footer">
-        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;">
-          <span>Subtotal</span>
-          <span id="cartSubtotal">$0.00</span>
-        </div>
-        <button class="checkout-btn" onclick="completeDemoCheckout()">Proceed to Checkout</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const products = [
-      {
-        id: 1,
-        title: "Oversized Wool Coat",
-        price: 895.00,
-        category: "Outerwear",
-        featured: true,
-        image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
-        colors: ["#232220", "#dfd7c8"]
-      },
-      {
-        id: 2,
-        title: "Double-Faced Jacket",
-        price: 695.00,
-        category: "Tailoring",
-        featured: true,
-        image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
-        colors: ["#2c2c2c", "#181818"]
-      },
-      {
-        id: 3,
-        title: "Silk Relaxed Shirt",
-        price: 325.00,
-        category: "Shirts",
-        featured: true,
-        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
-        colors: ["#d9ccb8", "#ebe5da"]
-      },
-      {
-        id: 4,
-        title: "Lightweight Knit",
-        price: 295.00,
-        category: "Knitwear",
-        featured: true,
-        image: "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=800&q=80",
-        colors: ["#7c8085", "#1c1c1c"]
-      },
-      {
-        id: 5,
-        title: "Pleated Linen Trousers",
-        price: 340.00,
-        category: "Trousers",
-        featured: false,
-        image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80",
-        colors: ["#cfc7b8", "#262626"]
-      },
-      {
-        id: 6,
-        title: "Minimal Leather Tote",
-        price: 450.00,
-        category: "Accessories",
-        featured: false,
-        image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
-        colors: ["#3b2f28", "#d6cfc2"]
-      },
-      {
-        id: 7,
-        title: "Structured Suede Loafer",
-        price: 380.00,
-        category: "Footwear",
-        featured: false,
-        image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
-        colors: ["#8c7a6b", "#1e1e1e"]
-      },
-      {
-        id: 8,
-        title: "Merino Mockneck Top",
-        price: 265.00,
-        category: "Knitwear",
-        featured: false,
-        image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80",
-        colors: ["#e3ddd2", "#3a3a3a"]
-      }
-    ];
-
-    let activeCategory = "FEATURED";
-    let wishlistOnly = false;
-    let wishlist = JSON.parse(localStorage.getItem("voltcart_wishlist") || "[]");
-    let cart = JSON.parse(localStorage.getItem("voltcart_cart") || "[]");
-
-    function saveState() {
-      localStorage.setItem("voltcart_wishlist", JSON.stringify(wishlist));
-      localStorage.setItem("voltcart_cart", JSON.stringify(cart));
-      updateBadges();
-    }
-
-    function updateBadges() {
-      document.getElementById("wishlistCount").textContent = wishlist.length;
-      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById("cartCount").textContent = totalQty;
-    }
-
-    function formatPrice(amount) {
-      return "$" + Number(amount).toFixed(2);
-    }
-
-    function filterByCategory(category, btnEl) {
-      activeCategory = category;
-      wishlistOnly = false;
-
-      document.querySelectorAll(".category-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.cat === category);
-      });
-
-      document.querySelectorAll(".nav-btn[data-nav]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.nav === category);
-      });
-
-      if (btnEl && btnEl.classList.contains("nav-btn")) {
-        document.querySelectorAll(".nav-btn[data-nav]").forEach(b => b.classList.remove("active"));
-        btnEl.classList.add("active");
-      }
-
-      renderProducts();
-    }
-
-    function toggleWishlistFilter() {
-      wishlistOnly = !wishlistOnly;
-      renderProducts();
-      scrollToCatalog();
-    }
-
-    function resetAllFilters() {
-      activeCategory = "ALL";
-      wishlistOnly = false;
-      const searchInput = document.getElementById("searchInput");
-      if (searchInput) searchInput.value = "";
-
-      document.querySelectorAll(".category-btn").forEach(btn => btn.classList.remove("active"));
-      document.querySelectorAll(".nav-btn[data-nav]").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.nav === "ALL");
-      });
-
-      renderProducts();
-    }
-
-    function scrollToCatalog() {
-      const el = document.getElementById("catalogSection");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function toggleWishlist(id) {
-      if (wishlist.includes(id)) {
-        wishlist = wishlist.filter(item => item !== id);
-      } else {
-        wishlist.push(id);
-      }
-      saveState();
-      renderProducts();
-    }
-
-    function selectSwatch(btnEl) {
-      const parent = btnEl.parentElement;
-      parent.querySelectorAll(".swatch-dot").forEach(dot => dot.classList.remove("selected"));
-      btnEl.classList.add("selected");
-    }
-
-    function addToCart(productId) {
-      const product = products.find(p => p.id === productId);
-      if (!product) return;
-
-      const existing = cart.find(item => item.id === productId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          id: product.id,
-          title: product.title,
-          price: product.price,
-          image: product.image,
-          qty: 1
-        });
-      }
-      saveState();
-      renderCartDrawer();
-      openCartDrawer();
-    }
-
-    function changeQty(productId, delta) {
-      const target = cart.find(item => item.id === productId);
-      if (!target) return;
-      target.qty += delta;
-      if (target.qty <= 0) {
-        cart = cart.filter(item => item.id !== productId);
-      }
-      saveState();
-      renderCartDrawer();
-    }
-
-    function openCartDrawer() {
-      renderCartDrawer();
-      document.getElementById("cartDrawerBackdrop").classList.add("open");
-    }
-
-    function closeCartDrawer(event) {
-      if (!event || event.target.id === "cartDrawerBackdrop") {
-        document.getElementById("cartDrawerBackdrop").classList.remove("open");
-      }
-    }
-
-    function renderCartDrawer() {
-      const container = document.getElementById("cartItemsContainer");
-      const subtotalEl = document.getElementById("cartSubtotal");
-
-      if (cart.length === 0) {
-        container.innerHTML = `<p style="color:#76736e; font-size:13px; text-align:center; padding-top:40px;">Your shopping bag is currently empty.</p>`;
-        subtotalEl.textContent = "$0.00";
-        return;
-      }
-
-      container.innerHTML = cart.map(item => `
-        <div class="cart-item">
-          <img src="${item.image}" alt="${item.title}">
-          <div>
-            <div style="font-size:12px; font-weight:500;">${item.title}</div>
-            <div style="font-size:12px; color:#76736e;">${formatPrice(item.price)}</div>
-            <div class="qty-controls">
-              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
-              <span style="font-size:12px;">${item.qty}</span>
-              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-          <div style="font-size:12px; font-weight:500;">${formatPrice(item.price * item.qty)}</div>
-        </div>
-      `).join("");
-
-      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      subtotalEl.textContent = formatPrice(subtotal);
-    }
-
-    function completeDemoCheckout() {
-      if (cart.length === 0) return;
-      alert("Order placed successfully on Voltcart!");
-      cart = [];
-      saveState();
-      renderCartDrawer();
-      closeCartDrawer();
-    }
-
-    function handleShipChange() {
-      const region = document.getElementById("shipToSelect").value;
-      document.getElementById("filterStatusText").textContent = `Shipping to ${region}`;
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById("productsGrid");
-      const statusText = document.getElementById("filterStatusText");
-      const clearBtn = document.getElementById("clearFilterBtn");
-      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-
-      let list = [...products];
-
-      const isFiltered = activeCategory !== "ALL" || wishlistOnly || query.length > 0;
-
-      if (!isFiltered && activeCategory === "FEATURED") {
-        list = list.filter(p => p.featured);
-        statusText.textContent = "Curated essentials";
-      } else {
-        if (activeCategory && activeCategory !== "ALL" && activeCategory !== "FEATURED") {
-          list = list.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
-        }
-        if (wishlistOnly) {
-          list = list.filter(p => wishlist.includes(p.id));
-        }
-        if (query) {
-          list = list.filter(p =>
-            p.title.toLowerCase().includes(query) ||
-            p.category.toLowerCase().includes(query)
-          );
-        }
-        statusText.textContent = `${list.length} item${list.length === 1 ? "" : "s"} found`;
-      }
-
-      clearBtn.style.display = isFiltered ? "inline-block" : "none";
-
-      if (list.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            <p style="font-size:14px; margin-bottom:12px;">No matching items found for your search or filter.</p>
-            <button class="reset-filter-btn" onclick="resetAllFilters()">Show All Products</button>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = list.map(product => {
-        const isWishlisted = wishlist.includes(product.id);
-        const swatchesHtml = product.colors.map((hex, idx) => `
-          <button
-            type="button"
-            class="swatch-dot ${idx === 0 ? "selected" : ""}"
-            style="background-color:${hex};"
-            aria-label="Color option ${idx + 1}"
-            onclick="selectSwatch(this)"
-          ></button>
-        `).join("");
-
-        return `
-          <article class="product-card">
-            <div class="product-media">
-              <img src="${product.image}" alt="${product.title}" loading="lazy" />
-              <button
-                type="button"
-                class="wishlist-btn ${isWishlisted ? "active" : ""}"
-                title="Save to Wishlist"
-                onclick="toggleWishlist(${product.id})"
-              >${isWishlisted ? "♥" : "♡"}</button>
-              <button
-                type="button"
-                class="quick-add-bar"
-                onclick="addToCart(${product.id})"
-              >Add to Bag</button>
-            </div>
-            <div class="product-title" onclick="addToCart(${product.id})">${product.title}</div>
-            <div class="product-price">${formatPrice(product.price)}</div>
-            <div class="color-swatches">${swatchesHtml}</div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    updateBadges();
-    renderProducts();
-  </script>
-</body>
-</html>
